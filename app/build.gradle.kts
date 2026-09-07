@@ -60,9 +60,11 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     implementation(libs.tableview)
-    compileOnly(libs.lombok)
+    implementation(libs.lombok)
     annotationProcessor(libs.lombok)
     implementation(libs.itext.core.android)
     implementation(libs.commons.collections4)
+    implementation(libs.commons.lang3)
+    implementation(libs.bouncy.castle.adapter.android)
 }
 

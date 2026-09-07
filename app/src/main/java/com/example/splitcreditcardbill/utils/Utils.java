@@ -1,16 +1,15 @@
 package com.example.splitcreditcardbill.utils;
 
-import static androidx.core.app.ActivityCompat.startActivityForResult;
-
 import android.content.Context;
-import android.content.Intent;
+import android.content.res.Resources;
 import android.net.Uri;
-import android.os.Build;
-import android.provider.DocumentsContract;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
+
+import com.example.splitcreditcardbill.R;
+import com.itextpdf.io.font.IExtraEncoding;
+import com.itextpdf.io.font.PdfEncodings;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -58,7 +57,4 @@ public class Utils {
         }
         return null;
     }
-
-
-
 }
