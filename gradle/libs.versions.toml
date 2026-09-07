@@ -1,0 +1,31 @@
+[versions]
+agp = "9.4.0"
+commonsCollections4 = "4.6.0"
+junit = "4.13.2"
+espressoCore = "3.5.1"
+appcompat = "1.6.1"
+lombok = "1.18.48"
+material = "1.10.0"
+constraintlayout = "2.1.4"
+activityKtx = "1.8.0"
+navigationFragment = "2.6.0"
+navigationUi = "2.6.0"
+tableview = "v0.8.9.4"
+itext = "9.7.1"
+
+[libraries]
+commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "commonsCollections4" }
+itext-core-android = { module = "com.itextpdf.android:itext-core-android", version.ref = "itext" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
+navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
+navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigationUi" }
+tableview = { module = "com.github.evrencoskun:TableView", version.ref = "tableview" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
