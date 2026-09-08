@@ -8,13 +8,21 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.example.splitcreditcardbill.R;
+import com.example.splitcreditcardbill.models.StatementConfig;
 import com.itextpdf.io.font.IExtraEncoding;
 import com.itextpdf.io.font.PdfEncodings;
+import com.itextpdf.kernel.pdf.PdfPage;
+import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
+
+import org.apache.commons.lang3.Strings;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 
 public class Utils {
     public static File getFileFromUri(Context context, Uri uri) {
@@ -56,5 +64,35 @@ public class Utils {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public static boolean extractTransactionFromPage(PdfPage page, StatementConfig config, boolean transactionStarted, List<StringBuilder> groups) {
+        String extracted = PdfTextExtractor.getTextFromPage(page);
+        if (Strings.CS.contains(extracted, config.getTransactionStart())) {
+            transactionStarted = true;
+            Log.i("iText", "Transaction history start");
+        }
+        if (transactionStarted) {
+            StringBuilder transactions = new StringBuilder();
+            for (StatementConfig.RegexConfig regex: config.getTransactionGroupRegex()) {
+                if (regex.isAppend() && !groups.isEmpty()) {
+                    transactions = groups.get(groups.size() - 1);
+                    transactions.append('\n');
+                }
+                Matcher matcher = regex.getPattern().matcher(extracted);
+                while (matcher.find()) {
+                    MatchResult matchResult = matcher.toMatchResult();
+                    transactions.append(matchResult.group(regex.getMatchIndex()));
+                    if (!regex.isAppend()) groups.add(transactions);
+                    transactions = new StringBuilder();
+                }
+            }
+        }
+
+        if (Strings.CS.contains(extracted, config.getTransactionEnd())) {
+            transactionStarted = false;
+            Log.i("iText", "Transaction History end");
+        }
+        return transactionStarted;
     }
 }

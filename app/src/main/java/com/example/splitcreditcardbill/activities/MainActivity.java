@@ -6,6 +6,7 @@ import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 
 import com.example.splitcreditcardbill.R;
+import com.example.splitcreditcardbill.databinding.FragmentFirstBinding;
 import com.example.splitcreditcardbill.models.StatementConfig;
 import com.example.splitcreditcardbill.models.Transaction;
 import com.example.splitcreditcardbill.models.TransactionGroup;
@@ -19,12 +20,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.splitcreditcardbill.databinding.ActivityMainBinding;
+import com.example.splitcreditcardbill.viewModels.TransactionGroupViewModel;
 import com.itextpdf.io.font.PdfEncodings;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -52,7 +55,8 @@ public class MainActivity extends AppCompatActivity {
 
     private AppBarConfiguration appBarConfiguration;
     private ActivityResultLauncher filePicker;
-    private List<TransactionGroup> transactionGroups;
+    private TransactionGroupViewModel transactionGroupViewModel;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,7 +65,10 @@ public class MainActivity extends AppCompatActivity {
         PdfEncodings.addExtraEncoding(StandardEncoding.ENCODING_NAME, new StandardEncoding());
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        transactionGroups = new ArrayList<>();
+
+        transactionGroupViewModel = new ViewModelProvider(this).get(TransactionGroupViewModel.class);
+
+        transactionGroupViewModel.setSelectedTransactionGroups(new ArrayList<>());
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -85,13 +92,14 @@ public class MainActivity extends AppCompatActivity {
 
     public void onBtnActionClicked(View btn) {
         try {
-            this.transactionGroups = new ArrayList<>();
             filePicker.launch(List.of(Constants.APPLICATION_PDF).toArray(new String[] {}));
         } catch (Exception e) {
             Log.e("Error", e.getMessage());
         }
 
     }
+
+
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -139,15 +147,14 @@ public class MainActivity extends AppCompatActivity {
             List<StringBuilder> groups = new ArrayList<>();
             for (int i = 1; i <= pages; i++) {
                 PdfPage page = document.getPage(i);
-                transactionStarted = extractTransactionFromPage(page, config, transactionStarted, groups);
+                transactionStarted = Utils.extractTransactionFromPage(page, config, transactionStarted, groups);
             }
             NumberFormat numberFormat = NumberFormat.getNumberInstance(Locale.CANADA);
             for (StringBuilder group: groups) {
-//                Log.i("iText", String.format("Extracted: %s", group.toString()));
                 int firstNewLine = group.indexOf("\n");
 
                 String cardHolder = (firstNewLine != -1) ? group.substring(0, firstNewLine) : group.toString();
-                Log.i("iText", String.format("card holder: %s", cardHolder));
+//                Log.i("iText", String.format("card holder: %s", cardHolder));
                 Matcher matcher = config.getTransactionRegexPattern().matcher(group);
                 List<Transaction> transactions = new ArrayList<>();
                 while (matcher.find()) {
@@ -164,46 +171,17 @@ public class MainActivity extends AppCompatActivity {
                         Log.e("NumberFormat", e.getMessage());
                     }
                     transactions.add(new Transaction(name, cardHolder, amount, date));
-                    Log.i("iText", String.format("date: %s, name: %s, amount: %.2f", date, name, amount));
+//                    Log.i("iText", String.format("date: %s, name: %s, amount: %.2f", date, name, amount));
                 }
                 tgs.add(new TransactionGroup(cardHolder, transactions));
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        this.transactionGroups = tgs;
-
+        transactionGroupViewModel.setSelectedTransactionGroups(tgs);
     }
 
-    private boolean extractTransactionFromPage(PdfPage page, StatementConfig config, boolean transactionStarted, List<StringBuilder> groups) {
-        String extracted = PdfTextExtractor.getTextFromPage(page);
-        if (Strings.CS.contains(extracted, config.getTransactionStart())) {
-            transactionStarted = true;
-            Log.i("iText", "Transaction history start");
-        }
-        if (transactionStarted) {
-            StringBuilder transactions = new StringBuilder();
-            for (StatementConfig.RegexConfig regex: config.getTransactionGroupRegex()) {
-                if (regex.isAppend() && !groups.isEmpty()) {
-                    transactions = groups.get(groups.size() - 1);
-                    transactions.append('\n');
-                }
-                Matcher matcher = regex.getPattern().matcher(extracted);
-                while (matcher.find()) {
-                    MatchResult matchResult = matcher.toMatchResult();
-                    transactions.append(matchResult.group(regex.getMatchIndex()));
-                    if (!regex.isAppend()) groups.add(transactions);
-                    transactions = new StringBuilder();
-                }
-            }
-        }
 
-        if (Strings.CS.contains(extracted, config.getTransactionEnd())) {
-            transactionStarted = false;
-            Log.i("iText", "Transaction History end");
-        }
-        return transactionStarted;
-    }
 
 
 }
