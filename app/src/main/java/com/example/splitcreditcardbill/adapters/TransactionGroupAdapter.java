@@ -5,12 +5,8 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.lifecycle.LifecycleOwner;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.splitcreditcardbill.databinding.ContentMainBinding;
 import com.example.splitcreditcardbill.databinding.TransactionItemViewBinding;
 import com.example.splitcreditcardbill.models.Transaction;
 import com.example.splitcreditcardbill.models.TransactionGroup;
@@ -72,7 +68,7 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
 
         private Constants.VIEW_TYPE viewType;
         private Transaction transaction;
-        private TransactionItemViewBinding viewBinding;
+        private final TransactionItemViewBinding viewBinding;
 
         public TransactionGroupViewHolder(@NonNull TransactionItemViewBinding viewBinding) {
             super(viewBinding.getRoot());

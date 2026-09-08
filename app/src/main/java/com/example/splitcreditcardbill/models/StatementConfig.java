@@ -11,10 +11,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Data
@@ -76,7 +73,7 @@ public class StatementConfig {
     }
 
     public static StatementConfig testConfig() {
-        return new StatementConfig(Constants.BANK_TYPE.ROGERS_BANK, "Transaction Details - continued", "Interest Rate Chart", List.of(new RegexConfig("(?m)^Date Date Description Amount \\(\\$\\)\\n((([A-Z][a-z]{2} \\d+ ){1,2}(.*) ([\\-\\.\\,\\d]+)\\n{0,1})+)$", true, 1), new RegexConfig("(?m)^Card Number.*\\n(([A-Z][a-z]{2} \\d+ ){1,2}(.*) ([\\-\\.\\,\\d]+)\\n{0,1})+$", false, 0)), "(?m)^([A-Z][a-z]{2} \\d{1,2}) [A-Z][a-z]{2} \\d{1,2} (.*) ([\\-\\.\\,\\d]+)$", "(?m)^([A-Z][a-z]{2} \\d+ ){1,2}(PAYMENT, THANK YOU|CashBack \\/ Remises Rebate ON) ([\\-\\.\\,\\d]+)\\n{0,1}$");
+        return new StatementConfig(Constants.BANK_TYPE.ROGERS_BANK, "Transaction Details", "Interest Rate Chart", List.of(new RegexConfig("(?m)^Date Date Description Amount \\(\\$\\)\\n((([A-Z][a-z]{2} \\d+ ){1,2}(.*) ([\\-\\.\\,\\d]+)\\n{0,1})+)$", true, 1), new RegexConfig("(?m)^Card Number.*\\n(([A-Z][a-z]{2} \\d+ ){1,2}(.*) ([\\-\\.\\,\\d]+)\\n{0,1})+$", false, 0)), "(?m)^([A-Z][a-z]{2} \\d{1,2}) [A-Z][a-z]{2} \\d{1,2} (.*) ([\\-\\.\\,\\d]+)$", "(?m)^([A-Z][a-z]{2} \\d+ ){1,2}(PAYMENT, THANK YOU|CashBack \\/ Remises Rebate ON) ([\\-\\.\\,\\d]+)\\n{0,1}$");
     }
 
     public List<Pattern> getTransactionGroupRegexPatterns() {
