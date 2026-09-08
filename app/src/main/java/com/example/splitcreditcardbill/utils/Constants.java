@@ -11,7 +11,8 @@ public class Constants {
 
     public enum VIEW_TYPE {
         HEADER,
-        CONTENT
+        CONTENT,
+        SUMMARY
     }
 
     public static final int CREATE_FILE = 1;

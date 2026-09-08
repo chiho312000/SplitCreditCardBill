@@ -50,6 +50,8 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
 
         if (p == 0) { // header
             holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getCardHolder()), Constants.VIEW_TYPE.HEADER);
+        } else if (p == sectionCount.get(section) - 1) { // summary
+            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getTransactionSum()), Constants.VIEW_TYPE.SUMMARY);
         } else {
             holder.onUpdateItemView(transactionGroups.get(section).getTransactions().get(p - 1), Constants.VIEW_TYPE.CONTENT);
         }
@@ -60,8 +62,8 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
         sectionCount = new ArrayList<>();
         int count = 0;
         for (TransactionGroup group: transactionGroups) {
-            sectionCount.add(group.getTransactions().size() + 1);
-            count += group.getTransactions().size();
+            sectionCount.add(group.getTransactions().size() + 2);
+            count += group.getTransactions().size() + 2;
         }
         return count;
     }
@@ -82,14 +84,23 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
                 case HEADER -> {
                     viewBinding.contentView.setVisibility(View.INVISIBLE);
                     viewBinding.headerView.setVisibility(View.VISIBLE);
+                    viewBinding.summaryView.setVisibility(View.INVISIBLE);
                     viewBinding.headerTextView.setText(transaction.getCardHolder());
                 }
                 case CONTENT -> {
                     viewBinding.headerView.setVisibility(View.INVISIBLE);
                     viewBinding.contentView.setVisibility(View.VISIBLE);
+                    viewBinding.summaryView.setVisibility(View.INVISIBLE);
+
                     viewBinding.nameTextView.setText(transaction.getName());
                     viewBinding.dateTextView.setText(transaction.getDate());
                     viewBinding.amountTextView.setText(String.format("%.02f", transaction.getAmount()));
+                }
+                case SUMMARY -> {
+                    viewBinding.contentView.setVisibility(View.INVISIBLE);
+                    viewBinding.headerView.setVisibility(View.INVISIBLE);
+                    viewBinding.summaryView.setVisibility(View.VISIBLE);
+                    viewBinding.summaryTextView.setText(String.format("%.02f", transaction.getAmount()));
                 }
             }
         }

@@ -18,4 +18,8 @@ public class Transaction {
     public Transaction(String cardHolder) {
         this.cardHolder = cardHolder;
     }
+
+    public Transaction(double amount) {
+        this.amount = amount;
+    }
 }
