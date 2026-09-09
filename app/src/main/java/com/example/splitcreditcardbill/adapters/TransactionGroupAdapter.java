@@ -60,9 +60,9 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
         holder.viewBinding.headerView.setOnClickListener(v -> this.onHeaderClicked(v, s));
 
         if (p == 0) { // header
-            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getCardHolder(), transactionGroups.get(section).getTransactionSum()), Constants.VIEW_TYPE.HEADER, section);
+            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getCardHolder(), transactionGroups.get(section).getTransactionSum()), Constants.VIEW_TYPE.HEADER);
         } else {
-            holder.onUpdateItemView(transactionGroups.get(section).getTransactions().get(p - 1), Constants.VIEW_TYPE.CONTENT, section);
+            holder.onUpdateItemView(transactionGroups.get(section).getTransactions().get(p - 1), Constants.VIEW_TYPE.CONTENT);
         }
     }
 
@@ -86,7 +86,6 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
 
         private Constants.VIEW_TYPE viewType;
         private Transaction transaction;
-        private int section = -1;
         private final TransactionItemViewBinding viewBinding;
 
         public TransactionGroupViewHolder(@NonNull TransactionItemViewBinding viewBinding) {
@@ -113,10 +112,9 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
             }
         }
 
-        public void onUpdateItemView(Transaction transaction, Constants.VIEW_TYPE viewType, int section) {
+        public void onUpdateItemView(Transaction transaction, Constants.VIEW_TYPE viewType) {
             this.viewType = viewType;
             this.transaction = transaction;
-            this.section = section;
             updateView();
         }
 
