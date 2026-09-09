@@ -8,6 +8,24 @@
     <string name="previous">Previous</string>
     <string name="summary">Total</string>
 
+    <!-- Strings used for the statement screen (fragment_first) -->
+    <string name="statement_period_placeholder">Statement: Oct 1 - Oct 31, 2024</string>
+    <string name="card_chip_1_placeholder">Chase Sapphire •• 4821</string>
+    <string name="card_chip_2_placeholder">Chase Freedom •• 7733</string>
+    <string name="card_summary_label">CARD SUMMARY</string>
+    <string name="total_spent_label">Total Spent</string>
+    <string name="total_spent_value_placeholder">$2,438.67</string>
+    <string name="transactions_label">Transactions</string>
+    <string name="transactions_value_placeholder">42</string>
+    <string name="category_all">All</string>
+    <string name="category_dining">Dining</string>
+    <string name="category_groceries">Groceries</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_other">Other</string>
+    <string name="nav_cards">Cards</string>
+    <string name="nav_upload">Upload</string>
+    <string name="nav_settings">Settings</string>
+
 
     <string name="lorem_ipsum">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris

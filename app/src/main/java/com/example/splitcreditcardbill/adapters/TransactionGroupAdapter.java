@@ -3,6 +3,7 @@ package com.example.splitcreditcardbill.adapters;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,6 +28,17 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
     List<TransactionGroup> transactionGroups;
 
     List<Integer> sectionCount;
+    List<Boolean> sectionVisible;
+
+    public void setTransactionGroups(List<TransactionGroup> transactionGroups) {
+        this.transactionGroups = transactionGroups;
+        sectionCount = new ArrayList<>();
+        for (TransactionGroup group: transactionGroups) {
+            sectionCount.add(group.getTransactions().size() + 1);
+            sectionVisible.add(true);
+        }
+        notifyDataSetChanged();
+    }
 
 
     @NonNull
@@ -41,33 +53,40 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
         int section = 0;
         int p = position;
         while (p >= sectionCount.get(section)) {
-            p -= sectionCount.get(section++);
+            p -= sectionCount.get(section);
+            section++;
         }
+        final int s = section;
+        holder.viewBinding.headerView.setOnClickListener(v -> this.onHeaderClicked(v, s));
 
         if (p == 0) { // header
-            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getCardHolder()), Constants.VIEW_TYPE.HEADER);
-        } else if (p == sectionCount.get(section) - 1) { // summary
-            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getTransactionSum()), Constants.VIEW_TYPE.SUMMARY);
+            holder.onUpdateItemView(new Transaction(transactionGroups.get(section).getCardHolder(), transactionGroups.get(section).getTransactionSum()), Constants.VIEW_TYPE.HEADER, section);
         } else {
-            holder.onUpdateItemView(transactionGroups.get(section).getTransactions().get(p - 1), Constants.VIEW_TYPE.CONTENT);
+            holder.onUpdateItemView(transactionGroups.get(section).getTransactions().get(p - 1), Constants.VIEW_TYPE.CONTENT, section);
         }
     }
 
     @Override
     public int getItemCount() {
-        sectionCount = new ArrayList<>();
-        int count = 0;
-        for (TransactionGroup group: transactionGroups) {
-            sectionCount.add(group.getTransactions().size() + 2);
-            count += group.getTransactions().size() + 2;
+        return sectionCount.stream().reduce(0, Integer::sum);
+    }
+
+    public void onHeaderClicked(View btn, int section) {
+        sectionVisible.set(section, !sectionVisible.get(section));
+        if (sectionVisible.get(section)) {
+            sectionCount.set(section, transactionGroups.get(section).getTransactions().size() + 1);
+            notifyDataSetChanged();
+        } else {
+            sectionCount.set(section, 1);
+            notifyDataSetChanged();
         }
-        return count;
     }
 
     public static class TransactionGroupViewHolder extends RecyclerView.ViewHolder {
 
         private Constants.VIEW_TYPE viewType;
         private Transaction transaction;
+        private int section = -1;
         private final TransactionItemViewBinding viewBinding;
 
         public TransactionGroupViewHolder(@NonNull TransactionItemViewBinding viewBinding) {
@@ -80,30 +99,24 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
                 case HEADER -> {
                     viewBinding.contentView.setVisibility(View.INVISIBLE);
                     viewBinding.headerView.setVisibility(View.VISIBLE);
-                    viewBinding.summaryView.setVisibility(View.INVISIBLE);
                     viewBinding.headerTextView.setText(transaction.getCardHolder());
+                    viewBinding.summaryTextView.setText(String.format("Sub Total: $%.02f", transaction.getAmount()));
                 }
                 case CONTENT -> {
                     viewBinding.headerView.setVisibility(View.INVISIBLE);
                     viewBinding.contentView.setVisibility(View.VISIBLE);
-                    viewBinding.summaryView.setVisibility(View.INVISIBLE);
 
                     viewBinding.nameTextView.setText(transaction.getName());
                     viewBinding.dateTextView.setText(transaction.getDate());
                     viewBinding.amountTextView.setText(String.format("%.02f", transaction.getAmount()));
                 }
-                case SUMMARY -> {
-                    viewBinding.contentView.setVisibility(View.INVISIBLE);
-                    viewBinding.headerView.setVisibility(View.INVISIBLE);
-                    viewBinding.summaryView.setVisibility(View.VISIBLE);
-                    viewBinding.summaryTextView.setText(String.format("%.02f", transaction.getAmount()));
-                }
             }
         }
 
-        public void onUpdateItemView(Transaction transaction, Constants.VIEW_TYPE viewType) {
+        public void onUpdateItemView(Transaction transaction, Constants.VIEW_TYPE viewType, int section) {
             this.viewType = viewType;
             this.transaction = transaction;
+            this.section = section;
             updateView();
         }
 

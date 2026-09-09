@@ -15,11 +15,8 @@ public class Transaction {
     private double amount;
     private String date;
 
-    public Transaction(String cardHolder) {
+    public Transaction(String cardHolder, double amount) {
         this.cardHolder = cardHolder;
-    }
-
-    public Transaction(double amount) {
         this.amount = amount;
     }
 }

@@ -19,4 +19,9 @@ public class TransactionGroup {
         if (CollectionUtils.isEmpty(transactions)) return 0d;
         return transactions.stream().map(Transaction::getAmount).reduce(0d, Double::sum);
     }
+
+    public int getTransactionCount() {
+        if (CollectionUtils.isEmpty(transactions)) return 0;
+        return transactions.size();
+    }
 }

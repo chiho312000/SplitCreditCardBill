@@ -38,6 +38,7 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.PopupMenu;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -84,10 +85,24 @@ public class MainActivity extends AppCompatActivity {
 
             appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
             NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+
+            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                boolean onFirstFragment = destination.getId() == R.id.FirstFragment;
+                binding.statementHeaderLayout.setVisibility(onFirstFragment ? View.VISIBLE : View.GONE);
+            });
+
+            binding.backButton.setOnClickListener(v -> navController.popBackStack());
         }
 
+        binding.overflowButton.setOnClickListener(this::showOverflowMenu);
+
         filePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handlePDF);
-        binding.fab.setOnClickListener(this::onBtnActionClicked);
+    }
+
+    private void showOverflowMenu(View anchor) {
+        PopupMenu popupMenu = new PopupMenu(this, anchor);
+        popupMenu.inflate(R.menu.menu_main);
+        popupMenu.show();
     }
 
     public void onBtnActionClicked(View btn) {
@@ -179,6 +194,7 @@ public class MainActivity extends AppCompatActivity {
             e.printStackTrace();
         }
         transactionGroupViewModel.setSelectedTransactionGroups(tgs);
+
     }
 
 
