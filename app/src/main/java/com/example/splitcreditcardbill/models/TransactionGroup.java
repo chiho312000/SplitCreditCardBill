@@ -24,4 +24,8 @@ public class TransactionGroup {
         if (CollectionUtils.isEmpty(transactions)) return 0;
         return transactions.size();
     }
+
+    public int getSectionCount() {
+        return getTransactionCount() + 1;
+    }
 }

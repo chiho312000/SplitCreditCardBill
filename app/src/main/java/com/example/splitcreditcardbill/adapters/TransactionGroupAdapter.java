@@ -1,5 +1,6 @@
 package com.example.splitcreditcardbill.adapters;
 
+import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,8 +14,12 @@ import com.example.splitcreditcardbill.models.Transaction;
 import com.example.splitcreditcardbill.models.TransactionGroup;
 import com.example.splitcreditcardbill.utils.Constants;
 
+import org.apache.commons.collections4.CollectionUtils;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -31,13 +36,18 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
     List<Boolean> sectionVisible;
 
     public void setTransactionGroups(List<TransactionGroup> transactionGroups) {
+        int total = 0;
+        if (CollectionUtils.isNotEmpty(sectionCount)) {
+            notifyItemRangeRemoved(0, sectionCount.stream().reduce(0, Integer::sum));
+        }
         this.transactionGroups = transactionGroups;
         sectionCount = new ArrayList<>();
         for (TransactionGroup group: transactionGroups) {
-            sectionCount.add(group.getTransactions().size() + 1);
+            total += group.getTransactionCount() + 1;
+            sectionCount.add(group.getTransactionCount() + 1);
             sectionVisible.add(true);
         }
-        notifyDataSetChanged();
+        notifyItemRangeInserted(0, total);
     }
 
 
@@ -72,13 +82,21 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
     }
 
     public void onHeaderClicked(View btn, int section) {
-        sectionVisible.set(section, !sectionVisible.get(section));
-        if (sectionVisible.get(section)) {
-            sectionCount.set(section, transactionGroups.get(section).getTransactions().size() + 1);
-            notifyDataSetChanged();
+        int headerPosition = 0;
+        for (int i = 0; i < section; i++) {
+            headerPosition += sectionCount.get(i);
+        }
+
+        boolean expanding = !sectionVisible.get(section);
+        sectionVisible.set(section, expanding);
+
+        int transactionCount = transactionGroups.get(section).getTransactions().size();
+        if (expanding) {
+            sectionCount.set(section, transactionCount + 1);
+            notifyItemRangeInserted(headerPosition + 1, transactionCount);
         } else {
             sectionCount.set(section, 1);
-            notifyDataSetChanged();
+            notifyItemRangeRemoved(headerPosition + 1, transactionCount);
         }
     }
 

@@ -16,6 +16,7 @@ import com.example.splitcreditcardbill.utils.Utils;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,7 +28,15 @@ import androidx.navigation.ui.NavigationUI;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.splitcreditcardbill.databinding.ActivityMainBinding;
+import com.example.splitcreditcardbill.viewModels.FirebaseViewModel;
 import com.example.splitcreditcardbill.viewModels.TransactionGroupViewModel;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.remoteconfig.ConfigUpdate;
+import com.google.firebase.remoteconfig.ConfigUpdateListener;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.itextpdf.io.font.PdfEncodings;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -39,6 +48,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
+import android.widget.Toast;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -48,15 +58,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class MainActivity extends AppCompatActivity {
-
+public class MainActivity extends AppCompatActivity implements ConfigUpdateListener, OnCompleteListener<Boolean> {
     private AppBarConfiguration appBarConfiguration;
     private ActivityResultLauncher filePicker;
     private TransactionGroupViewModel transactionGroupViewModel;
+    private FirebaseViewModel firebaseViewModel;
+    private ActivityMainBinding binding;
+    private List<StatementConfig> statementConfigs;
 
 
     @Override
@@ -66,10 +79,11 @@ public class MainActivity extends AppCompatActivity {
         PdfEncodings.addExtraEncoding(StandardEncoding.ENCODING_NAME, new StandardEncoding());
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
+        this.binding = binding;
         transactionGroupViewModel = new ViewModelProvider(this).get(TransactionGroupViewModel.class);
-
         transactionGroupViewModel.setSelectedTransactionGroups(new ArrayList<>());
+        firebaseViewModel = new ViewModelProvider(this).get(FirebaseViewModel.class);
+        firebaseViewModel.setFirebaseReady(false);
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -99,6 +113,15 @@ public class MainActivity extends AppCompatActivity {
         filePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handlePDF);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (Boolean.FALSE.equals(firebaseViewModel.getFirebaseReady().getValue())) {
+            setUpFirebase();
+        }
+
+    }
+
     private void showOverflowMenu(View anchor) {
         PopupMenu popupMenu = new PopupMenu(this, anchor);
         popupMenu.inflate(R.menu.menu_main);
@@ -114,6 +137,15 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    public void setUpFirebase() {
+        FirebaseRemoteConfig mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(3600)
+                .build();
+        mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+        mFirebaseRemoteConfig.fetchAndActivate().addOnCompleteListener(this);
+        mFirebaseRemoteConfig.addOnConfigUpdateListener(this);
+    }
 
 
     @Override
@@ -152,6 +184,8 @@ public class MainActivity extends AppCompatActivity {
 
     public void handlePDF(Uri uri) {
         if (uri == null) return;
+        if (statementConfigs.isEmpty()) return;
+//        StatementConfig config = statementConfigs.get(0);
         StatementConfig config = StatementConfig.testConfig();
         List<TransactionGroup> tgs = new ArrayList<>();
         try {
@@ -162,19 +196,26 @@ public class MainActivity extends AppCompatActivity {
             List<StringBuilder> groups = new ArrayList<>();
             for (int i = 1; i <= pages; i++) {
                 PdfPage page = document.getPage(i);
-                transactionStarted = Utils.extractTransactionFromPage(page, config, transactionStarted, groups);
+                String extracted = PdfTextExtractor.getTextFromPage(page);
+                if (config.getStatementPeriodRegexPattern() != null) {
+                    Matcher periodMatcher = config.getStatementPeriodRegexPattern().matcher(extracted);
+                    if (periodMatcher.find()) {
+                        binding.statementTitleTextView.setText(periodMatcher.group(0));
+                    }
+                }
+                transactionStarted = Utils.extractTransactionFromPage(extracted, config, transactionStarted, groups);
             }
             NumberFormat numberFormat = NumberFormat.getNumberInstance(Locale.CANADA);
             for (StringBuilder group: groups) {
                 int firstNewLine = group.indexOf("\n");
 
                 String cardHolder = (firstNewLine != -1) ? group.substring(0, firstNewLine) : group.toString();
-//                Log.i("iText", String.format("card holder: %s", cardHolder));
+                if (config.getTransactionRegexPattern() == null) continue;
                 Matcher matcher = config.getTransactionRegexPattern().matcher(group);
                 List<Transaction> transactions = new ArrayList<>();
                 while (matcher.find()) {
                     if (StringUtils.isBlank(matcher.group(0))) continue;
-                    if (config.getTransactionIgnoreRegexPattern().matcher(matcher.group(0)).find()) {
+                    if (config.getTransactionIgnoreRegexPattern() != null && config.getTransactionIgnoreRegexPattern().matcher(matcher.group(0)).find()) {
                         continue;
                     }
                     String date = matcher.group(1);
@@ -197,7 +238,41 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    public void setupStatementConfigs() {
+        FirebaseRemoteConfig mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+        statementConfigs = Utils.getStatementConfig(mFirebaseRemoteConfig.getString("statementConfig"));
+        firebaseViewModel.setFirebaseReady(true);
+        Toast.makeText(MainActivity.this, "Fetch and activate succeeded",
+                Toast.LENGTH_SHORT).show();
+    }
 
 
+    @Override
+    public void onUpdate(@NonNull ConfigUpdate configUpdate) {
+        Set<String> keys = configUpdate.getUpdatedKeys();
+        if (keys.stream().anyMatch(key -> StringUtils.countMatches(key, "statementConfig") > 0)) {
+            setupStatementConfigs();
+        }
 
+    }
+
+    @Override
+    public void onError(@NonNull FirebaseRemoteConfigException error) {
+        Toast.makeText(MainActivity.this, "Update failed",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onComplete(@NonNull Task<Boolean> task) {
+        if (task.isSuccessful()) {
+            setupStatementConfigs();
+            Toast.makeText(MainActivity.this, "Fetch and activate succeeded",
+                    Toast.LENGTH_SHORT).show();
+
+        } else {
+            Toast.makeText(MainActivity.this, "Fetch failed",
+                    Toast.LENGTH_SHORT).show();
+
+        }
+    }
 }

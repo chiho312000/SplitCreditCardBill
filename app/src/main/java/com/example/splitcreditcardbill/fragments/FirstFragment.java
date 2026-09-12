@@ -17,6 +17,7 @@ import com.example.splitcreditcardbill.activities.MainActivity;
 import com.example.splitcreditcardbill.adapters.TransactionGroupAdapter;
 import com.example.splitcreditcardbill.databinding.FragmentFirstBinding;
 import com.example.splitcreditcardbill.models.TransactionGroup;
+import com.example.splitcreditcardbill.viewModels.FirebaseViewModel;
 import com.example.splitcreditcardbill.viewModels.TransactionGroupViewModel;
 
 import java.util.ArrayList;
@@ -25,8 +26,6 @@ import java.util.List;
 public class FirstFragment extends Fragment {
 
     private FragmentFirstBinding binding;
-
-    private TransactionGroupViewModel transactionGroupViewModel;
 
     private TransactionGroupAdapter transactionGroupAdapter;
 
@@ -38,8 +37,10 @@ public class FirstFragment extends Fragment {
 
         binding = FragmentFirstBinding.inflate(inflater, container, false);
 
-        transactionGroupViewModel = new ViewModelProvider(requireActivity()).get(TransactionGroupViewModel.class);
+        TransactionGroupViewModel transactionGroupViewModel = new ViewModelProvider(requireActivity()).get(TransactionGroupViewModel.class);
         transactionGroupViewModel.getSelectedTransactionGroups().observe(getViewLifecycleOwner(), this::onTransactionGroupsUpdated);
+        FirebaseViewModel firebaseViewModel = new ViewModelProvider(requireActivity()).get(FirebaseViewModel.class);
+        firebaseViewModel.getFirebaseReady().observe(getViewLifecycleOwner(), this::onFirebaseReady);
         binding.transactionRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         transactionGroupAdapter = new TransactionGroupAdapter(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         binding.transactionRecyclerView.setAdapter(transactionGroupAdapter);
@@ -80,6 +81,11 @@ public class FirstFragment extends Fragment {
         binding.totalSpentValueTextView.setText(String.format("%.02f", transactionGroups.stream().map(TransactionGroup::getTransactionSum).reduce(0d, Double::sum)));
         binding.transactionsValueTextView.setText(String.format("%d", transactionGroups.stream().map(TransactionGroup::getTransactionCount).reduce(0, Integer::sum)));
         transactionGroupAdapter.setTransactionGroups(transactionGroups);
+    }
+
+    public void onFirebaseReady(boolean ready) {
+        binding.fabUploadButton.setEnabled(ready);
+        binding.fabUploadButton.setOnTouchListener(this::onFabUploadButtonTouch);
     }
 
 }

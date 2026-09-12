@@ -9,6 +9,10 @@ import androidx.annotation.NonNull;
 
 import com.example.splitcreditcardbill.R;
 import com.example.splitcreditcardbill.models.StatementConfig;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.itextpdf.io.font.IExtraEncoding;
 import com.itextpdf.io.font.PdfEncodings;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -20,11 +24,14 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.reflect.Type;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 
 public class Utils {
+
+    public static ObjectMapper objectMapper = new ObjectMapper();
     public static File getFileFromUri(Context context, Uri uri) {
         if (uri == null) return null;
         switch (uri.getScheme()) {
@@ -66,8 +73,7 @@ public class Utils {
         return null;
     }
 
-    public static boolean extractTransactionFromPage(PdfPage page, StatementConfig config, boolean transactionStarted, List<StringBuilder> groups) {
-        String extracted = PdfTextExtractor.getTextFromPage(page);
+    public static boolean extractTransactionFromPage(String extracted, StatementConfig config, boolean transactionStarted, List<StringBuilder> groups) {
         if (Strings.CS.contains(extracted, config.getTransactionStart())) {
             transactionStarted = true;
             Log.i("iText", "Transaction history start");
@@ -79,6 +85,7 @@ public class Utils {
                     transactions = groups.get(groups.size() - 1);
                     transactions.append('\n');
                 }
+                if (regex.getRegex() == null) continue;
                 Matcher matcher = regex.getPattern().matcher(extracted);
                 while (matcher.find()) {
                     MatchResult matchResult = matcher.toMatchResult();
@@ -94,5 +101,14 @@ public class Utils {
             Log.i("iText", "Transaction History end");
         }
         return transactionStarted;
+    }
+
+    public static List<StatementConfig> getStatementConfig(String config) {
+        try {
+            return objectMapper.readValue(config, new TypeReference<>() {});
+        } catch (Exception e) {
+            e.printStackTrace();
+            return List.of();
+        }
     }
 }

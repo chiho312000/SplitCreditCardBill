@@ -4,6 +4,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.service)
 }
 
 
@@ -43,6 +44,12 @@ android {
         buildConfig = true
         dataBinding = true
     }
+
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 java {
@@ -55,10 +62,12 @@ dependencies {
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.google.firebase.config)
     implementation(libs.material)
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
     androidTestImplementation(libs.espresso.core)
     implementation(libs.tableview)
     implementation(libs.lombok)
@@ -67,5 +76,9 @@ dependencies {
     implementation(libs.commons.collections4)
     implementation(libs.commons.lang3)
     implementation(libs.bouncy.castle.adapter.android)
+    implementation(libs.firebase.bom) // Use the latest version
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.analytics)
+    implementation(platform(libs.firebase.bom))
 }
 
