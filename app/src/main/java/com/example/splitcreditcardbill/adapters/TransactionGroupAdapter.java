@@ -19,6 +19,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import lombok.AllArgsConstructor;
@@ -42,10 +43,11 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
         }
         this.transactionGroups = transactionGroups;
         sectionCount = new ArrayList<>();
+        sectionVisible = new ArrayList<>();
         for (TransactionGroup group: transactionGroups) {
-            total += group.getTransactionCount() + 1;
-            sectionCount.add(group.getTransactionCount() + 1);
-            sectionVisible.add(true);
+            total += 1;
+            sectionCount.add(1);
+            sectionVisible.add(false);
         }
         notifyItemRangeInserted(0, total);
     }
@@ -78,7 +80,8 @@ public class TransactionGroupAdapter extends RecyclerView.Adapter<TransactionGro
 
     @Override
     public int getItemCount() {
-        return sectionCount.stream().reduce(0, Integer::sum);
+//        return sectionCount.stream().reduce(0, Integer::sum);
+        return IntStream.range(0, sectionCount.size()).map(j -> sectionVisible.get(j) ? sectionCount.get(j) : 1).reduce(0, Integer::sum);
     }
 
     public void onHeaderClicked(View btn, int section) {

@@ -9,7 +9,7 @@
     <string name="summary">Total</string>
 
     <!-- Strings used for the statement screen (fragment_first) -->
-    <string name="statement_period_placeholder">Statement: Oct 1 - Oct 31, 2024</string>
+    <string name="statement_period_placeholder">Statement Period Oct 1, 2026 - Oct 31, 2026</string>
     <string name="card_chip_1_placeholder">Chase Sapphire •• 4821</string>
     <string name="card_chip_2_placeholder">Chase Freedom •• 7733</string>
     <string name="card_summary_label">CARD SUMMARY</string>

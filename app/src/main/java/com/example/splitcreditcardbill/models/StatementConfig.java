@@ -91,7 +91,7 @@ public class StatementConfig {
     public void setStatementPeriodRegex(String regex) {
         this.statementPeriodRegex = regex;
         if (StringUtils.isNotBlank(regex))
-            this.transactionRegexPattern = Pattern.compile(regex);
+            this.statementPeriodRegexPattern = Pattern.compile(regex);
     }
 
     @Data

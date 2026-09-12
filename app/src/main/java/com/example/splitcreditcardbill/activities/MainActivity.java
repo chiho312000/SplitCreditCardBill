@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -65,7 +66,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity implements ConfigUpdateListener, OnCompleteListener<Boolean> {
     private AppBarConfiguration appBarConfiguration;
-    private ActivityResultLauncher filePicker;
+    private ActivityResultLauncher<String[]> filePicker;
     private TransactionGroupViewModel transactionGroupViewModel;
     private FirebaseViewModel firebaseViewModel;
     private ActivityMainBinding binding;
@@ -107,8 +108,6 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
 
             binding.backButton.setOnClickListener(v -> navController.popBackStack());
         }
-
-        binding.overflowButton.setOnClickListener(this::showOverflowMenu);
 
         filePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handlePDF);
     }
@@ -152,6 +151,9 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
         getMenuInflater().inflate(R.menu.menu_main, menu);
+        if (binding.toolbar.getOverflowIcon() != null) {
+            binding.toolbar.getOverflowIcon().setTint(ContextCompat.getColor(this, android.R.color.black));
+        }
         return true;
     }
 
@@ -185,8 +187,8 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
     public void handlePDF(Uri uri) {
         if (uri == null) return;
         if (statementConfigs.isEmpty()) return;
-//        StatementConfig config = statementConfigs.get(0);
-        StatementConfig config = StatementConfig.testConfig();
+        StatementConfig config = statementConfigs.get(0);
+//        StatementConfig config = StatementConfig.testConfig();
         List<TransactionGroup> tgs = new ArrayList<>();
         try {
             PdfReader reader = new PdfReader(Utils.getFileFromUri(getApplicationContext(), uri));
