@@ -1,12 +1,12 @@
 package com.example.splitcreditcardbill.activities;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
 
 import com.example.splitcreditcardbill.R;
-import com.example.splitcreditcardbill.databinding.FragmentFirstBinding;
 import com.example.splitcreditcardbill.models.StatementConfig;
 import com.example.splitcreditcardbill.models.Transaction;
 import com.example.splitcreditcardbill.models.TransactionGroup;
@@ -56,13 +56,10 @@ import org.apache.commons.lang3.Strings;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity implements ConfigUpdateListener, OnCompleteListener<Boolean> {
     private AppBarConfiguration appBarConfiguration;
@@ -71,6 +68,7 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
     private FirebaseViewModel firebaseViewModel;
     private ActivityMainBinding binding;
     private List<StatementConfig> statementConfigs;
+    private Uri pdfUri;
 
 
     @Override
@@ -108,7 +106,6 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
 
             binding.backButton.setOnClickListener(v -> navController.popBackStack());
         }
-
         filePicker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::handlePDF);
     }
 
@@ -118,7 +115,24 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
         if (Boolean.FALSE.equals(firebaseViewModel.getFirebaseReady().getValue())) {
             setUpFirebase();
         }
+        processIntentIfNeeded();
+    }
 
+    public void processIntentIfNeeded() {
+        Intent intent = getIntent();
+        if (intent == null || intent.getAction() == null) return;
+        switch (intent.getAction()) {
+            case Intent.ACTION_SEND, Intent.ACTION_VIEW -> {
+                if (Strings.CI.equals(intent.getType(), "application/pdf")) {
+                    // Get the content URI of the PDF file
+                    Uri uri = intent.getData();
+                    if (uri == null) {
+                        uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                    }
+                    pdfUri = uri;
+                }
+            }
+        }
     }
 
     private void showOverflowMenu(View anchor) {
@@ -184,9 +198,14 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
         return handled || super.onSupportNavigateUp();
     }
 
+    public void handlePDFIfNeeded() {
+        if (pdfUri == null) return;
+        handlePDF(pdfUri);
+    }
+
     public void handlePDF(Uri uri) {
         if (uri == null) return;
-        if (statementConfigs.isEmpty()) return;
+        if (statementConfigs == null || statementConfigs.isEmpty()) return;
         StatementConfig config = statementConfigs.get(0);
 //        StatementConfig config = StatementConfig.testConfig();
         List<TransactionGroup> tgs = new ArrayList<>();
@@ -246,6 +265,7 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
         firebaseViewModel.setFirebaseReady(true);
         Toast.makeText(MainActivity.this, "Fetch and activate succeeded",
                 Toast.LENGTH_SHORT).show();
+        handlePDFIfNeeded();
     }
 
 
