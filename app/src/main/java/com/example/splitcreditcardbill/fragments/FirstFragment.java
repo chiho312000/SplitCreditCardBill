@@ -36,8 +36,9 @@ public class FirstFragment extends Fragment {
     ) {
 
         binding = FragmentFirstBinding.inflate(inflater, container, false);
-
-        TransactionGroupViewModel transactionGroupViewModel = new ViewModelProvider(requireActivity()).get(TransactionGroupViewModel.class);
+        MainActivity mainActivity = null;
+        if (getActivity() instanceof MainActivity) mainActivity = (MainActivity) getActivity();
+        TransactionGroupViewModel transactionGroupViewModel = mainActivity != null ? mainActivity.getTransactionGroupViewModel() : new ViewModelProvider(requireActivity()).get(TransactionGroupViewModel.class);
         transactionGroupViewModel.getSelectedTransactionGroups().observe(getViewLifecycleOwner(), this::onTransactionGroupsUpdated);
         FirebaseViewModel firebaseViewModel = new ViewModelProvider(requireActivity()).get(FirebaseViewModel.class);
         firebaseViewModel.getFirebaseReady().observe(getViewLifecycleOwner(), this::onFirebaseReady);

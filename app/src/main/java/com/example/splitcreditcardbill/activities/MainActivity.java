@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -46,6 +47,7 @@ import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
 
 import android.util.Log;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.PopupMenu;
@@ -61,9 +63,14 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 
-public class MainActivity extends AppCompatActivity implements ConfigUpdateListener, OnCompleteListener<Boolean> {
+import lombok.Data;
+import lombok.Getter;
+
+public class MainActivity extends AppCompatActivity implements ConfigUpdateListener, OnCompleteListener<Boolean>, SearchView.OnQueryTextListener {
     private AppBarConfiguration appBarConfiguration;
     private ActivityResultLauncher<String[]> filePicker;
+
+    @Getter
     private TransactionGroupViewModel transactionGroupViewModel;
     private FirebaseViewModel firebaseViewModel;
     private ActivityMainBinding binding;
@@ -164,11 +171,35 @@ public class MainActivity extends AppCompatActivity implements ConfigUpdateListe
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_main, menu);
-        if (binding.toolbar.getOverflowIcon() != null) {
-            binding.toolbar.getOverflowIcon().setTint(ContextCompat.getColor(this, android.R.color.black));
-        }
+//        getMenuInflater().inflate(R.menu.menu_main, menu);
+//        if (binding.toolbar.getOverflowIcon() != null) {
+//            binding.toolbar.getOverflowIcon().setTint(ContextCompat.getColor(this, android.R.color.black));
+//        }
+        MenuInflater inflater = getMenuInflater();
+        // inflate the menu
+        inflater.inflate(R.menu.search_menu, menu);
+
+        // get the search menu item
+        MenuItem searchItem = menu.findItem(R.id.actionSearch);
+
+        // get the SearchView from the menu item
+        SearchView searchView = (SearchView) searchItem.getActionView();
+
+        // set the on query text listener for the SearchView
+        if (searchView != null) searchView.setOnQueryTextListener(this);
         return true;
+    }
+
+    @Override
+    public boolean onQueryTextSubmit(String query) {
+        return false;
+    }
+
+    @Override
+    public boolean onQueryTextChange(String newText) {
+        // call a method to filter your RecyclerView
+        transactionGroupViewModel.filter(newText);
+        return false;
     }
 
     @Override
